@@ -75,13 +75,13 @@ type Tab = (typeof categories)[number];
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<Tab>("Today");
-  const [edpbArticles, setEdpbArticles] = useState<Article[]>([]);
+  const [newsArticles, setNewsArticles] = useState<Article[]>([]);
 const [loading, setLoading] = useState(true);
 
 useEffect(() => {
   async function fetchArticles() {
     try {
-      const response = await fetch("/api/edpb");
+      const response = await fetch("/api/news");
 
       if (!response.ok) {
         throw new Error("Failed to fetch EDPB articles");
@@ -89,7 +89,7 @@ useEffect(() => {
 
       const data: Article[] = await response.json();
 
-      setEdpbArticles(data);
+      setNewsArticles(data);
     } catch (error) {
       console.error("Error loading articles:", error);
     } finally {
@@ -110,7 +110,7 @@ useEffect(() => {
     );
   };
 
-  const articles = [...edpbArticles, ...exampleArticles];
+  const articles = [...newsArticles, ...exampleArticles];
 
   const filteredArticles = articles.filter((article) => {
     if (activeTab === "Today") return true;
