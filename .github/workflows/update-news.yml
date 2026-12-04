@@ -1,4 +1,28 @@
+name: Update Governance Pulse News
+
 on:
   schedule:
     - cron: "0 5 * * *"
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update-news:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test workflow
+        run: echo "Governance Pulse news workflow is running!"
