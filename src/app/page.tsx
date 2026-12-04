@@ -81,7 +81,7 @@ const [loading, setLoading] = useState(true);
 useEffect(() => {
   async function fetchArticles() {
     try {
-      const response = await fetch("/api/news");
+      const response = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH || ""}/news.json`);
 
       if (!response.ok) {
         throw new Error("Failed to fetch EDPB articles");
