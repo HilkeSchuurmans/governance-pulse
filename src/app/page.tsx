@@ -1,19 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Category = "AI Act" | "Privacy & GDPR" | "AI Governance";
 
 type Article = {
-  id: number;
+  id: string | number;
   category: Category;
   title: string;
   description: string;
   source: string;
-  readTime: string;
+  readTime?: string;
+  publishedAt?: string;
+  url?: string;
 };
 
-const articles: Article[] = [
+const exampleArticles: Article[] = [
   {
     id: 1,
     category: "AI Act",
@@ -73,15 +75,42 @@ type Tab = (typeof categories)[number];
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState<Tab>("Today");
-  const [savedArticles, setSavedArticles] = useState<number[]>([]);
+  const [edpbArticles, setEdpbArticles] = useState<Article[]>([]);
+const [loading, setLoading] = useState(true);
 
-  const toggleSaved = (id: number) => {
+useEffect(() => {
+  async function fetchArticles() {
+    try {
+      const response = await fetch("/api/edpb");
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch EDPB articles");
+      }
+
+      const data: Article[] = await response.json();
+
+      setEdpbArticles(data);
+    } catch (error) {
+      console.error("Error loading articles:", error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  fetchArticles();
+}, []);
+
+  const [savedArticles, setSavedArticles] = useState<(string | number)[]>([]);
+
+  const toggleSaved = (id: string | number) => {
     setSavedArticles((previous) =>
       previous.includes(id)
         ? previous.filter((articleId) => articleId !== id)
         : [...previous, id]
     );
   };
+
+  const articles = [...edpbArticles, ...exampleArticles];
 
   const filteredArticles = articles.filter((article) => {
     if (activeTab === "Today") return true;
@@ -167,7 +196,11 @@ export default function Home() {
             </div>
           </div>
 
-          {filteredArticles.length === 0 ? (
+          {loading ? (
+              <div className="rounded-2xl bg-white p-10 text-center text-slate-500">
+                Loading latest publications...
+              </div>
+            ) : filteredArticles.length === 0 ? (
             <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
               <p className="text-slate-500">
                 No articles here yet. Save an article to see it here.
@@ -200,9 +233,19 @@ export default function Home() {
                         {isSaved ? "🔖" : "☆"}
                       </button>
                     </div>
-
                     <h4 className="mb-3 text-lg font-semibold leading-snug">
-                      {article.title}
+                      {article.url ? (
+                        <a
+                          href={article.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="hover:text-indigo-600 hover:underline"
+                        >
+                          {article.title}
+                        </a>
+                      ) : (
+                        article.title
+                      )}
                     </h4>
 
                     <p className="mb-6 flex-grow text-sm leading-relaxed text-slate-500">
@@ -211,7 +254,17 @@ export default function Home() {
 
                     <div className="flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-400">
                       <span>{article.source}</span>
-                      <span>{article.readTime} read</span>
+                      <span>
+                        {article.publishedAt
+                          ? new Date(article.publishedAt).toLocaleDateString("en-GB", {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric",
+                            })
+                          : article.readTime
+                            ? `${article.readTime} read`
+                            : ""}
+                      </span>
                     </div>
                   </article>
                 );
