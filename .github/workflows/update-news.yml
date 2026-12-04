@@ -24,5 +24,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Test workflow
-        run: echo "Governance Pulse news workflow is running!"
+      - name: Fetch latest news
+        run: npx tsx src/scripts/fetch-news.ts
+
+      - name: Verify news data
+        run: |
+          test -f public/news.json
+          echo "news.json successfully generated"
