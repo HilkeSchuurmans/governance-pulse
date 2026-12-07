@@ -39,6 +39,12 @@ async function fetchNews() {
         (new Date(a.publishedAt).getTime() || 0)
     );
 
+    if (articles.length === 0) {
+      throw new Error(
+        "No articles fetched."
+      );
+    }
+
   const publicDirectory = path.join(process.cwd(), "public");
   const outputPath = path.join(publicDirectory, "news.json");
 

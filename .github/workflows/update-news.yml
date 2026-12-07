@@ -1,15 +1,26 @@
-name: Update Governance Pulse News
+name: Update and Deploy Governance Pulse
 
 on:
+  push:
+    branches:
+      - main
+
   schedule:
-    - cron: "0 5 * * *"
+    - cron: "30 6 * * *"
+      timezone: "Europe/Amsterdam"
+
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: governance-pulse-pages
+  cancel-in-progress: false
+
 jobs:
-  update-news:
+  build:
+    name: Fetch news and build website
     runs-on: ubuntu-latest
 
     steps:
@@ -20,6 +31,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "24"
+          cache: "npm"
 
       - name: Install dependencies
         run: npm ci
@@ -29,5 +41,37 @@ jobs:
 
       - name: Verify news data
         run: |
-          test -f public/news.json
-          echo "news.json successfully generated"
+          test -s public/news.json
+          echo "News data generated successfully"
+
+      - name: Build website
+        run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: /governance-pulse
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./out
+
+  deploy:
+    name: Deploy to GitHub Pages
+
+    needs: build
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
