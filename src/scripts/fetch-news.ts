@@ -18,7 +18,8 @@ async function fetchNews() {
         return feed.items.slice(0, 10).map((item) => ({
           id: `${source.id}-${item.guid || item.link || item.title}`,
           title: item.title || "Untitled article",
-          description: item.contentSnippet || "",
+          description: "",
+          author: item.creator || item.author || "",
           source: source.name,
           category: source.category,
           publishedAt: item.isoDate || item.pubDate || "",
