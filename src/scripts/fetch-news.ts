@@ -18,7 +18,8 @@ async function fetchNews() {
         return feed.items.slice(0, 10).map((item) => ({
           id: `${source.id}-${item.guid || item.link || item.title}`,
           title: item.title || "Untitled article",
-          description: item.contentSnippet || "",
+          description: "",
+          author: item.creator || item.author || "",
           source: source.name,
           category: source.category,
           publishedAt: item.isoDate || item.pubDate || "",
@@ -38,6 +39,12 @@ async function fetchNews() {
         (new Date(b.publishedAt).getTime() || 0) -
         (new Date(a.publishedAt).getTime() || 0)
     );
+
+    if (articles.length === 0) {
+      throw new Error(
+        "No articles fetched."
+      );
+    }
 
   const publicDirectory = path.join(process.cwd(), "public");
   const outputPath = path.join(publicDirectory, "news.json");

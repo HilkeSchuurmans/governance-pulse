@@ -9,59 +9,12 @@ type Article = {
   category: Category;
   title: string;
   description: string;
+  author?: string;
   source: string;
   readTime?: string;
   publishedAt?: string;
   url?: string;
 };
-
-const exampleArticles: Article[] = [
-  {
-    id: 1,
-    category: "AI Act",
-    title: "Understanding the EU AI Act",
-    description:
-      "Explore the risk-based approach to AI regulation and what it means for organisations developing or deploying AI systems.",
-    source: "European Commission",
-    readTime: "5 min",
-  },
-  {
-    id: 2,
-    category: "Privacy & GDPR",
-    title: "Data protection in the age of AI",
-    description:
-      "How GDPR principles influence the development and responsible use of artificial intelligence.",
-    source: "EDPB",
-    readTime: "4 min",
-  },
-  {
-    id: 3,
-    category: "AI Governance",
-    title: "From AI principles to practice",
-    description:
-      "How organisations can translate responsible AI principles into practical governance processes.",
-    source: "AI Governance Insights",
-    readTime: "6 min",
-  },
-  {
-    id: 4,
-    category: "AI Act",
-    title: "High-risk AI systems explained",
-    description:
-      "A closer look at the classification of high-risk AI systems and the obligations that follow.",
-    source: "EU AI Act",
-    readTime: "7 min",
-  },
-  {
-    id: 5,
-    category: "Privacy & GDPR",
-    title: "Automated decision-making and fundamental rights",
-    description:
-      "Exploring the relationship between automated decision-making, privacy and fundamental rights.",
-    source: "Privacy Insights",
-    readTime: "5 min",
-  },
-];
 
 const categories = [
   "Today",
@@ -110,7 +63,7 @@ useEffect(() => {
     );
   };
 
-  const articles = [...newsArticles, ...exampleArticles];
+  const articles = newsArticles;
 
   const filteredArticles = articles.filter((article) => {
     if (activeTab === "Today") return true;
@@ -253,7 +206,17 @@ useEffect(() => {
                     </p>
 
                     <div className="flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-400">
-                      <span>{article.source}</span>
+                      <div className="flex flex-col gap-1">
+                      <span className="font-medium text-slate-600">
+                        {article.source}
+                      </span>
+
+                      {article.author && (
+                        <span className="text-slate-400">
+                          By {article.author}
+                        </span>
+                      )}
+                    </div>
                       <span>
                         {article.publishedAt
                           ? new Date(article.publishedAt).toLocaleDateString("en-GB", {
@@ -297,8 +260,34 @@ useEffect(() => {
           </div>
         </section>
 
-        <footer className="mt-12 text-center text-xs text-slate-400">
-          Governance Pulse · Built for curiosity and continuous learning
+        <footer className="mt-12 border-t border-slate-200 pt-8 text-center text-xs text-slate-400">
+          <p className="font-medium text-slate-500">
+            Governance Pulse
+          </p>
+
+          <p className="mt-1">
+            Built for curiosity and continuous learning.
+          </p>
+
+          <div className="mx-auto mt-5 max-w-2xl leading-relaxed">
+            <p className="font-medium text-slate-500">
+              Content & Attribution
+            </p>
+
+            <p className="mt-2">
+              Governance Pulse curates links and limited information from
+              publicly available sources. Original titles, authors and
+              sources are credited where available. Content rights remain
+              with their respective owners. Visit the original source
+              for the complete publication.
+            </p>
+
+            <p className="mt-3">
+              Governance Pulse is an independent personal project and is
+              not affiliated with or endorsed by the referenced publishers
+              or organisations.
+            </p>
+          </div>
         </footer>
       </div>
     </main>
